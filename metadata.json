@@ -1,0 +1,6 @@
+{
+  "name": "ClearLens",
+  "description": "Translate complex medical prescriptions, lab reports, and legal or financial contracts into plain, everyday language with zero-storage privacy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
