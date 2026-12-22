@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildSpeechSummaryText,
+  computeLabMarkerGeometry,
   countTotalInsights,
   estimateDecodedBase64Bytes,
   extractBase64Payload,
@@ -8,9 +10,11 @@ import {
   formatFileSize,
   formatMedicationScheduleText,
   formatNegotiationCopyText,
+  getSpeechLocale,
   isValidBase64,
   normalizeMimeType,
   sanitizeDisplayFilename,
+  validatePastedText,
   validateUploadFile,
 } from './helpers.ts';
 import { isValidLanguageCode, validateAndNormalizeAnalysis } from './schema.ts';
@@ -169,3 +173,82 @@ test('SAMPLE_DOCUMENTS contains realistic medical and legal entries', () => {
   assert.ok(SAMPLE_DOCUMENTS[0]!.content.includes('HbA1c'));
   assert.ok(SAMPLE_DOCUMENTS[1]!.content.includes('Automatic Renewal'));
 });
+
+test('computeLabMarkerGeometry clamps extreme values and computes normal zone bounds', () => {
+  const normal = computeLabMarkerGeometry({ value: 85, referenceMin: 70, referenceMax: 99 });
+  assert.ok(normal.markerPct >= normal.normalStartPct);
+  assert.ok(normal.markerPct <= normal.normalStartPct + normal.normalWidthPct);
+
+  const high = computeLabMarkerGeometry({ value: 300, referenceMin: 70, referenceMax: 99 });
+  assert.ok(high.markerPct > high.normalStartPct + high.normalWidthPct);
+  assert.ok(high.markerPct <= 97);
+
+  const low = computeLabMarkerGeometry({ value: 1, referenceMin: 70, referenceMax: 99 });
+  assert.ok(low.markerPct >= 3);
+  assert.ok(low.markerPct < low.normalStartPct);
+});
+
+test('validatePastedText enforces non-empty minimum and maximum lengths', () => {
+  assert.equal(validatePastedText('').valid, false);
+  assert.equal(validatePastedText('short text').valid, false);
+  assert.equal(
+    validatePastedText('HbA1c 7.4% elevated fasting glucose 158 mg/dL').valid,
+    true
+  );
+  assert.equal(validatePastedText('a'.repeat(50001)).valid, false);
+});
+
+test('getSpeechLocale and buildSpeechSummaryText support all four languages', () => {
+  assert.equal(getSpeechLocale('en'), 'en-US');
+  assert.equal(getSpeechLocale('ta'), 'ta-IN');
+  assert.equal(getSpeechLocale('hi'), 'hi-IN');
+  assert.equal(getSpeechLocale('es'), 'es-ES');
+
+  const parsed = validateAndNormalizeAnalysis(
+    {
+      domain: 'MEDICAL',
+      categoryLabel: 'Lab Report',
+      documentTitle: 'Annual Panel',
+      bottomLine: 'Your cholesterol is slightly high.',
+      riskLevel: 'MODERATE',
+      riskLabel: 'Moderate Attention',
+      riskReason: 'LDL exceeds optimal range.',
+      criticalAlerts: [
+        { title: 'High LDL', detail: 'LDL is 162 mg/dL.', sourceQuote: 'LDL: 162' },
+      ],
+      watchItems: [],
+      normalItems: [],
+      medicalBridge: {
+        labMarkers: [
+          {
+            name: 'LDL Cholesterol',
+            value: 162,
+            unit: 'mg/dL',
+            referenceMin: 0,
+            referenceMax: 100,
+            displayRange: '<100 mg/dL',
+            status: 'HIGH',
+            plainNote: 'Above optimal level.',
+          },
+        ],
+        medications: [],
+        doctorQuestions: [],
+        followUpSummary: 'Repeat in 12 weeks.',
+      },
+      legalBridge: {
+        clauses: [],
+        negotiationTemplate: { subject: '', recipientRole: '', body: '' },
+      },
+      disclaimer: 'Educational only.',
+    },
+    'en'
+  );
+
+  assert.equal(parsed.medicalBridge?.labMarkers.length, 1);
+  assert.equal(parsed.medicalBridge?.labMarkers[0]?.status, 'HIGH');
+  const speech = buildSpeechSummaryText(parsed);
+  assert.match(speech, /Annual Panel/);
+  assert.match(speech, /High LDL/);
+  assert.match(speech, /Repeat in 12 weeks/);
+});
+

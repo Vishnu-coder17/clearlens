@@ -82,12 +82,13 @@ export function InsightGrid({
       aria-label="Document Insights"
       className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start"
     >
-      {columns.map((col) => {
+      {columns.map((col, colIdx) => {
         const Icon = col.icon;
         return (
           <div
             key={col.key}
-            className={`bg-white border ${col.cardBorder} rounded-2xl overflow-hidden flex flex-col`}
+            className={`stagger-card bg-white border ${col.cardBorder} rounded-2xl overflow-hidden flex flex-col`}
+            style={{ '--stagger-delay': `${120 + colIdx * 40}ms` } as React.CSSProperties}
           >
             <div className={`${col.headerBg} px-5 py-4 border-b ${col.cardBorder}`}>
               <div className="flex items-center justify-between gap-3">

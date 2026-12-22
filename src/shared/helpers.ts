@@ -160,3 +160,95 @@ export function sanitizeDisplayFilename(name: string): string {
   const withoutPath = trimmed.split(/[/\\]/).pop() ?? 'Document';
   return withoutPath.slice(0, 120) || 'Document';
 }
+
+export interface LabMarkerGeometry {
+  trackMin: number;
+  trackMax: number;
+  normalStartPct: number;
+  normalWidthPct: number;
+  markerPct: number;
+}
+
+export function computeLabMarkerGeometry(marker: {
+  value: number;
+  referenceMin: number;
+  referenceMax: number;
+}): LabMarkerGeometry {
+  const refMin = Math.min(marker.referenceMin, marker.referenceMax);
+  const refMax = Math.max(marker.referenceMin, marker.referenceMax);
+  const refSpan = Math.max(refMax - refMin, Math.abs(refMax) * 0.25, 1);
+
+  const padLow = refSpan * 0.45;
+  const padHigh = refSpan * 0.55;
+  const rawMin = Math.min(refMin - padLow, marker.value - refSpan * 0.15);
+  const rawMax = Math.max(refMax + padHigh, marker.value + refSpan * 0.15);
+
+  const trackMin = refMin >= 0 ? Math.max(0, rawMin) : rawMin;
+  const trackMax = Math.max(rawMax, trackMin + 1);
+  const totalSpan = trackMax - trackMin;
+
+  const clampPct = (val: number, min = 0, max = 100) =>
+    Math.min(max, Math.max(min, val));
+
+  const normalStartPct = clampPct(((refMin - trackMin) / totalSpan) * 100);
+  const normalEndPct = clampPct(((refMax - trackMin) / totalSpan) * 100);
+  const normalWidthPct = Math.max(8, normalEndPct - normalStartPct);
+  const markerPct = clampPct(((marker.value - trackMin) / totalSpan) * 100, 3, 97);
+
+  return {
+    trackMin,
+    trackMax,
+    normalStartPct: Math.round(normalStartPct * 10) / 10,
+    normalWidthPct: Math.round(normalWidthPct * 10) / 10,
+    markerPct: Math.round(markerPct * 10) / 10,
+  };
+}
+
+export function validatePastedText(text: string): FileValidationResult {
+  const trimmed = (text || '').trim();
+  if (!trimmed) {
+    return { valid: false, error: 'Please paste your document text before analyzing.' };
+  }
+  if (trimmed.length < 20) {
+    return {
+      valid: false,
+      error: 'Please paste a bit more text (at least 20 characters) for an accurate breakdown.',
+    };
+  }
+  if (trimmed.length > 50000) {
+    return {
+      valid: false,
+      error: 'Text is too long. Please keep pasted documents under 50,000 characters.',
+    };
+  }
+  return { valid: true };
+}
+
+export function getSpeechLocale(language: AnalysisResult['language']): string {
+  switch (language) {
+    case 'ta':
+      return 'ta-IN';
+    case 'hi':
+      return 'hi-IN';
+    case 'es':
+      return 'es-ES';
+    default:
+      return 'en-US';
+  }
+}
+
+export function buildSpeechSummaryText(result: AnalysisResult): string {
+  const parts: string[] = [
+    result.documentTitle,
+    result.bottomLine,
+    result.riskLabel + (result.riskReason ? `. ${result.riskReason}` : ''),
+  ];
+  if (result.criticalAlerts.length > 0) {
+    parts.push(result.criticalAlerts.map((item) => `${item.title}. ${item.detail}`).join(' '));
+  }
+  if (result.medicalBridge?.followUpSummary) {
+    parts.push(result.medicalBridge.followUpSummary);
+  }
+  return parts.filter(Boolean).join('. ');
+}
+

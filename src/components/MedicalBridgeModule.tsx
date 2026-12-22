@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { CalendarClock, MessageSquareQuote, Moon, Sun, Sunrise } from 'lucide-react';
 import type { AnalysisResult } from '../shared/types';
 import {
@@ -25,7 +26,8 @@ export function MedicalBridgeModule({ result }: MedicalBridgeModuleProps) {
     <div className="space-y-6">
       <section
         aria-label={labels.medScheduleTitle}
-        className="bg-white border border-slate-200 rounded-2xl overflow-hidden"
+        className="stagger-card bg-white border border-slate-200 rounded-2xl overflow-hidden"
+        style={{ '--stagger-delay': '240ms' } as CSSProperties}
       >
         <div className="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>

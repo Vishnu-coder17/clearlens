@@ -213,6 +213,53 @@ export default function App() {
     }
   }
 
+  async function handleSubmitPastedText(text: string, title: string) {
+    abortRef.current?.abort();
+    translateAbortRef.current?.abort();
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setErrorMessage(null);
+    setTranslateError(null);
+    setTranslations({});
+    setActiveLanguage('en');
+    setSourceMeta({
+      kind: 'paste',
+      name: title,
+      mimeType: 'text/plain',
+      previewText: text,
+    });
+    setPhase('analyzing');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    try {
+      const analysis = await analyzeDocument(
+        {
+          mode: 'text',
+          text,
+          documentLabel: title,
+          language: 'en',
+        },
+        controller.signal
+      );
+      setTranslations({ en: analysis });
+      setActiveLanguage('en');
+      setPhase('results');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      if ((err as { name?: string })?.name === 'AbortError') {
+        return;
+      }
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Could not analyze the pasted text. Please try again.'
+      );
+      setPhase('upload');
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-slate-900">
       <Header
@@ -226,6 +273,7 @@ export default function App() {
         {phase === 'upload' && (
           <UploadHero
             onSelectFile={handleSelectFile}
+            onSubmitPastedText={handleSubmitPastedText}
             onSelectSample={handleSelectSample}
             errorMessage={errorMessage}
             onClearError={() => setErrorMessage(null)}

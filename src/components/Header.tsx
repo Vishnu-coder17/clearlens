@@ -1,3 +1,5 @@
+import { BrandMark } from './BrandMark';
+
 interface HeaderProps {
   hasResults: boolean;
   onReset: () => void;
@@ -26,9 +28,10 @@ export function Header({
         <button
           type="button"
           onClick={onReset}
-          className="text-lg font-bold tracking-tight text-navy-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy-700 rounded"
+          className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-navy-900 whitespace-nowrap shrink-0 cursor-pointer transition-transform duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy-700 rounded-lg"
         >
-          ClearLens
+          <BrandMark className="w-7 h-7 shrink-0" />
+          <span>ClearLens</span>
         </button>
 
         <nav
@@ -67,7 +70,7 @@ export function Header({
               onScrollTo('upload-zone');
             }
           }}
-          className="inline-flex items-center justify-center min-h-[40px] px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+          className="inline-flex items-center justify-center min-h-[40px] px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-lg transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
         >
           {primaryButtonLabel}
         </button>

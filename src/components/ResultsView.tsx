@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -8,9 +8,9 @@ import {
   FileText,
   Printer,
   RotateCcw,
+  Scale,
   ShieldAlert,
   Stethoscope,
-  Scale,
 } from 'lucide-react';
 import type {
   AnalysisResult,
@@ -20,8 +20,10 @@ import type {
 import { UI_LABELS } from '../utils/uiLabels';
 import { LanguageBridgeBar } from './LanguageBridgeBar';
 import { InsightGrid } from './InsightGrid';
+import { LabRangeBars } from './LabRangeBars';
 import { MedicalBridgeModule } from './MedicalBridgeModule';
 import { LegalBridgeModule } from './LegalBridgeModule';
+import { ListenButton } from './ListenButton';
 
 interface ResultsViewProps {
   result: AnalysisResult;
@@ -48,6 +50,7 @@ export function ResultsView({
   const isMedical = result.domain === 'MEDICAL';
   const isLegal = result.domain === 'LEGAL';
   const DomainIcon = isMedical ? Stethoscope : isLegal ? Scale : FileText;
+  const labMarkers = result.medicalBridge?.labMarkers ?? [];
 
   const riskConfig =
     result.riskLevel === 'HIGH'
@@ -72,13 +75,36 @@ export function ResultsView({
   const hasSourcePreview = Boolean(sourceMeta?.previewText || sourceMeta?.previewUrl);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 animate-fade-up">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-6">
+      {/* Compact collapsed top "Scan another document" bar */}
+      <div className="animate-compact-bar bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 shadow-xs no-print">
+        <div className="flex items-center gap-2.5 min-w-0 text-xs sm:text-sm">
+          <DomainIcon className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+          <span className="font-semibold text-navy-900 truncate">
+            {sourceMeta?.name ?? result.categoryLabel}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onReset}
+          className="tactile-press inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 text-xs font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200/80 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700"
+        >
+          <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{labels.scanAnother}</span>
+        </button>
+      </div>
+
       {/* Language Bridge Toggle */}
-      <LanguageBridgeBar
-        activeLanguage={result.language}
-        translatingTo={translatingTo}
-        onSelectLanguage={onSelectLanguage}
-      />
+      <div
+        className="stagger-card"
+        style={{ '--stagger-delay': '0ms' } as CSSProperties}
+      >
+        <LanguageBridgeBar
+          activeLanguage={result.language}
+          translatingTo={translatingTo}
+          onSelectLanguage={onSelectLanguage}
+        />
+      </div>
 
       {translateError && (
         <div
@@ -96,10 +122,11 @@ export function ResultsView({
         </div>
       )}
 
-      {/* Document Header Card */}
+      {/* Bottom Line Header Card */}
       <section
         aria-label="Document summary"
-        className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm"
+        className="stagger-card bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm"
+        style={{ '--stagger-delay': '40ms' } as CSSProperties}
       >
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
           <div className="space-y-3 max-w-3xl">
@@ -153,12 +180,13 @@ export function ResultsView({
         {/* Action utility strip */}
         <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 no-print">
           <div className="flex flex-wrap items-center gap-2">
+            <ListenButton result={result} />
             {hasSourcePreview && (
               <button
                 type="button"
                 onClick={() => setShowSource((prev) => !prev)}
                 aria-expanded={showSource}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-navy-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+                className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-navy-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg cursor-pointer"
               >
                 {showSource ? (
                   <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -171,7 +199,7 @@ export function ResultsView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-navy-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+              className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-navy-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{labels.printSummary}</span>
@@ -181,7 +209,7 @@ export function ResultsView({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 text-xs font-semibold text-navy-900 hover:bg-navy-50 rounded-lg transition-colors cursor-pointer"
+            className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 text-xs font-semibold text-navy-900 hover:bg-navy-50 rounded-lg cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{labels.newDocument}</span>
@@ -189,7 +217,7 @@ export function ResultsView({
         </div>
 
         {showSource && hasSourcePreview && (
-          <div className="mt-4 pt-4 border-t border-slate-100">
+          <div className="mt-4 pt-4 border-t border-slate-100 tab-panel-enter">
             {sourceMeta?.previewText ? (
               <pre className="whitespace-pre-wrap font-mono text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-80 overflow-y-auto leading-relaxed">
                 {sourceMeta.previewText}
@@ -211,6 +239,11 @@ export function ResultsView({
         )}
       </section>
 
+      {/* Animated Visual Lab Range Bars (when numeric labs exist) */}
+      {isMedical && labMarkers.length > 0 && (
+        <LabRangeBars markers={labMarkers} language={result.language} baseDelayMs={80} />
+      )}
+
       {/* Traffic-Light Insight Grid */}
       <InsightGrid
         criticalAlerts={result.criticalAlerts}
@@ -226,7 +259,10 @@ export function ResultsView({
       )}
 
       {/* Safety & Disclaimer Footer */}
-      <footer className="bg-slate-100/80 border border-slate-200 rounded-2xl px-5 py-4 flex items-start gap-3">
+      <footer
+        className="stagger-card bg-slate-100/80 border border-slate-200 rounded-2xl px-5 py-4 flex items-start gap-3"
+        style={{ '--stagger-delay': '280ms' } as CSSProperties}
+      >
         <ShieldAlert className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           {result.disclaimer}

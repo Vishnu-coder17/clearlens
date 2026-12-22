@@ -39,32 +39,166 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ==========================================================================
+   GPU-Accelerated 60fps Motion System (transform, opacity, clip-path only)
+   ========================================================================== */
+
+:root {
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 @keyframes subtle-fade-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes compact-bar-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes laser-scan-sweep {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 520%, 0);
+    opacity: 0;
   }
 }
 
 @keyframes progress-shimmer {
   0% {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    transform: translateX(200%);
+    transform: translate3d(200%, 0, 0);
+  }
+}
+
+@keyframes waveform-bounce {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
   }
 }
 
 .animate-fade-up {
-  animation: subtle-fade-up 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: subtle-fade-up 340ms var(--ease-spring) both;
+}
+
+.animate-compact-bar {
+  animation: compact-bar-enter 320ms var(--ease-spring) both;
+  will-change: transform, opacity;
+}
+
+.stagger-card {
+  animation: subtle-fade-up 380ms var(--ease-spring) both;
+  animation-delay: var(--stagger-delay, 0ms);
+  will-change: transform, opacity;
 }
 
 .animate-shimmer {
-  animation: progress-shimmer 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: progress-shimmer 1.6s var(--ease-spring) infinite;
+  will-change: transform;
+}
+
+.laser-scan-beam {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 185, 129, 0) 0%,
+    rgba(16, 185, 129, 0.16) 72%,
+    rgba(16, 185, 129, 0.85) 96%,
+    rgba(34, 211, 238, 0.95) 100%
+  );
+  animation: laser-scan-sweep 2.1s var(--ease-spring) infinite;
+  will-change: transform, opacity;
+}
+
+.tab-pill-indicator {
+  transition: transform 280ms var(--ease-spring);
+  will-change: transform;
+}
+
+.tab-panel-enter {
+  animation: subtle-fade-up 240ms var(--ease-spring) both;
+}
+
+.lab-marker-rail {
+  transition: transform 700ms var(--ease-spring);
+  will-change: transform;
+}
+
+.waveform-bar {
+  transform-origin: center bottom;
+  will-change: transform;
+  animation: waveform-bounce 780ms var(--ease-spring) infinite;
+}
+
+.waveform-bar-2 {
+  animation-delay: 140ms;
+}
+
+.waveform-bar-3 {
+  animation-delay: 280ms;
+}
+
+.dropzone-interactive {
+  transition:
+    transform 240ms var(--ease-spring),
+    border-color 220ms ease,
+    box-shadow 240ms ease,
+    background-color 220ms ease;
+  will-change: transform;
+}
+
+.dropzone-interactive:hover {
+  transform: scale(1.01);
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(16, 185, 129, 0.18);
+}
+
+.dropzone-interactive[data-dragging="true"] {
+  transform: scale(1.015);
+  box-shadow: 0 14px 36px -10px rgba(16, 185, 129, 0.22), 0 0 0 2px rgba(16, 185, 129, 0.4);
+}
+
+.tactile-press {
+  transition:
+    transform 150ms var(--ease-spring),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
+}
+
+.tactile-press:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -72,8 +206,26 @@
     scroll-behavior: auto;
   }
   .animate-fade-up,
-  .animate-shimmer {
-    animation: none;
+  .animate-compact-bar,
+  .stagger-card,
+  .animate-shimmer,
+  .laser-scan-beam,
+  .tab-panel-enter,
+  .waveform-bar {
+    animation: none !important;
+  }
+  .tab-pill-indicator,
+  .lab-marker-rail,
+  .dropzone-interactive,
+  .tactile-press {
+    transition-duration: 0.01ms !important;
+  }
+  .laser-scan-beam {
+    display: none;
+  }
+  .stagger-card {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

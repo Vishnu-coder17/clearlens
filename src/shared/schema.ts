@@ -3,12 +3,16 @@ import type {
   ClauseTranslationItem,
   DocumentDomain,
   InsightItem,
+  LabMarkerItem,
+  LabMarkerStatus,
   LanguageCode,
   LegalBridge,
   MedicalBridge,
   MedicationScheduleItem,
   RiskLevel,
 } from './types.ts';
+
+const VALID_LAB_STATUSES: readonly LabMarkerStatus[] = ['LOW', 'NORMAL', 'BORDERLINE', 'HIGH'];
 
 const VALID_DOMAINS: readonly DocumentDomain[] = ['MEDICAL', 'LEGAL', 'OTHER'];
 const VALID_RISKS: readonly RiskLevel[] = ['LOW', 'MODERATE', 'HIGH'];
@@ -92,6 +96,24 @@ export const CLEARLENS_RESPONSE_SCHEMA = {
       type: 'object',
       description: 'Populate thoroughly when domain is MEDICAL; otherwise leave empty arrays and empty strings.',
       properties: {
+        labMarkers: {
+          type: 'array',
+          description: 'Numeric laboratory test results that have a clear numeric value and reference range (e.g., HbA1c, Fasting Glucose, LDL, Hemoglobin, Creatinine, Potassium, TSH). Empty array if no numeric lab results appear.',
+          items: {
+            type: 'object',
+            properties: {
+              name: { type: 'string', description: 'Short test name, e.g., "HbA1c" or "LDL Cholesterol".' },
+              value: { type: 'number', description: 'Numeric result value.' },
+              unit: { type: 'string', description: 'e.g., "%", "mg/dL", "g/dL", "mmol/L".' },
+              referenceMin: { type: 'number', description: 'Lower bound of the normal range (use 0 if the reference is only an upper bound like <100).' },
+              referenceMax: { type: 'number', description: 'Upper bound of the normal range (use a sensible high ceiling like 150 if reference is only a lower bound like >40).' },
+              displayRange: { type: 'string', description: 'Human-readable normal range exactly as printed, e.g., "<5.7%" or "70–99 mg/dL".' },
+              status: { type: 'string', enum: ['LOW', 'NORMAL', 'BORDERLINE', 'HIGH'] },
+              plainNote: { type: 'string', description: 'Short 1-sentence plain-language note explaining what this result means.' },
+            },
+            required: ['name', 'value', 'unit', 'referenceMin', 'referenceMax', 'displayRange', 'status', 'plainNote'],
+          },
+        },
         medications: {
           type: 'array',
           description: 'Daily schedule rows for any prescribed medicines. Empty array if no medications are present.',
@@ -119,7 +141,7 @@ export const CLEARLENS_RESPONSE_SCHEMA = {
           description: 'Brief plain-language note about recommended follow-up timing or tests.',
         },
       },
-      required: ['medications', 'doctorQuestions', 'followUpSummary'],
+      required: ['labMarkers', 'medications', 'doctorQuestions', 'followUpSummary'],
     },
     legalBridge: {
       type: 'object',
@@ -189,7 +211,7 @@ export function buildAnalysisSystemInstruction(language: LanguageCode): string {
     '2. Never invent facts, lab values, dosages, or clauses that do not exist in the document. If handwritten text is partially unclear, explicitly flag it inside watchItems so the reader verifies with a professional.',
     '3. Keep bottomLine to ONE clear, helpful sentence with no jargon.',
     '4. For riskLevel: use HIGH if there are critical abnormal values, urgent interactions, auto-renewal traps, waived rights, or steep hidden penalties; MODERATE if there are notable items requiring clarification or follow-up; LOW only if routine and reassuring.',
-    '5. If MEDICAL, fill medicalBridge completely: extract every medicine into the daily Morning / Afternoon / Night table (use "—" when not taken in that slot) and write exactly 3 smart, specific questions to ask the doctor. Leave legalBridge empty.',
+    '5. If MEDICAL, fill medicalBridge completely: extract numeric lab results with reference ranges into labMarkers (so visual range bars can be plotted accurately), extract every medicine into the daily Morning / Afternoon / Night table (use "—" when not taken in that slot), and write exactly 3 smart, specific questions to ask the doctor. Leave legalBridge empty.',
     '6. If LEGAL (or contractual OTHER), fill legalBridge completely: extract 2 to 5 key jargon clauses with Original Jargon vs. Plain Meaning, plus a practical, polite 1-click negotiation/clarification message. Leave medicalBridge empty.',
     '7. Maintain a calm, supportive, objective tone without alarmism.',
     '8. Output strictly valid JSON conforming to the provided schema.',
@@ -230,6 +252,48 @@ function sanitizeInsights(raw: unknown): InsightItem[] {
       };
     })
     .filter((item): item is InsightItem => item !== null);
+}
+
+function sanitizeLabMarkers(raw: unknown): LabMarkerItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item): LabMarkerItem | null => {
+      if (!item || typeof item !== 'object') return null;
+      const obj = item as Record<string, unknown>;
+      const name = asString(obj.name);
+      const value = typeof obj.value === 'number' && Number.isFinite(obj.value) ? obj.value : NaN;
+      const referenceMin =
+        typeof obj.referenceMin === 'number' && Number.isFinite(obj.referenceMin)
+          ? obj.referenceMin
+          : NaN;
+      const referenceMax =
+        typeof obj.referenceMax === 'number' && Number.isFinite(obj.referenceMax)
+          ? obj.referenceMax
+          : NaN;
+      if (!name || Number.isNaN(value) || Number.isNaN(referenceMin) || Number.isNaN(referenceMax)) {
+        return null;
+      }
+      const rawStatus = asString(obj.status).toUpperCase();
+      const status: LabMarkerStatus = (VALID_LAB_STATUSES as readonly string[]).includes(rawStatus)
+        ? (rawStatus as LabMarkerStatus)
+        : value > referenceMax
+          ? 'HIGH'
+          : value < referenceMin
+            ? 'LOW'
+            : 'NORMAL';
+      return {
+        name,
+        value,
+        unit: asString(obj.unit),
+        referenceMin: Math.min(referenceMin, referenceMax),
+        referenceMax: Math.max(referenceMin, referenceMax),
+        displayRange: asString(obj.displayRange, `${referenceMin}–${referenceMax}`),
+        status,
+        plainNote: asString(obj.plainNote),
+      };
+    })
+    .filter((item): item is LabMarkerItem => item !== null)
+    .slice(0, 12);
 }
 
 function sanitizeMedications(raw: unknown): MedicationScheduleItem[] {
@@ -315,13 +379,20 @@ export function validateAndNormalizeAnalysis(
   let medicalBridge: MedicalBridge | null = null;
   if (obj.medicalBridge && typeof obj.medicalBridge === 'object') {
     const mb = obj.medicalBridge as Record<string, unknown>;
+    const labMarkers = sanitizeLabMarkers(mb.labMarkers);
     const medications = sanitizeMedications(mb.medications);
     const doctorQuestions = Array.isArray(mb.doctorQuestions)
       ? mb.doctorQuestions.map((q) => asString(q)).filter(Boolean).slice(0, 5)
       : [];
     const followUpSummary = asString(mb.followUpSummary);
-    if (domain === 'MEDICAL' || medications.length > 0 || doctorQuestions.length > 0) {
+    if (
+      domain === 'MEDICAL' ||
+      labMarkers.length > 0 ||
+      medications.length > 0 ||
+      doctorQuestions.length > 0
+    ) {
       medicalBridge = {
+        labMarkers,
         medications,
         doctorQuestions,
         followUpSummary,

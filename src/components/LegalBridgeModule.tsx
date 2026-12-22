@@ -48,7 +48,8 @@ export function LegalBridgeModule({ result }: LegalBridgeModuleProps) {
       {hasClauses && (
         <section
           aria-label={labels.clauseTranslatorTitle}
-          className="bg-white border border-slate-200 rounded-2xl overflow-hidden"
+          className="stagger-card bg-white border border-slate-200 rounded-2xl overflow-hidden"
+          style={{ '--stagger-delay': '240ms' } as React.CSSProperties}
         >
           <div className="px-5 sm:px-6 py-4 border-b border-slate-200">
             <div className="flex items-center gap-2">

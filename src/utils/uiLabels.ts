@@ -15,6 +15,9 @@ export interface LocalizedUiLabels {
   normalSubtitle: string;
   normalEmpty: string;
   sourceExcerptLabel: string;
+  labRangesTitle: string;
+  labRangesSubtitle: string;
+  normalRangeLabel: string;
   medScheduleTitle: string;
   medScheduleSubtitle: string;
   colMedication: string;
@@ -39,10 +42,17 @@ export interface LocalizedUiLabels {
   messageCopied: string;
   toLabel: string;
   newDocument: string;
+  scanAnother: string;
   printSummary: string;
   viewOriginal: string;
   hideOriginal: string;
   noMedsFound: string;
+  listen: string;
+  stopListening: string;
+  statusHigh: string;
+  statusBorderline: string;
+  statusLow: string;
+  statusNormal: string;
 }
 
 export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
@@ -61,6 +71,9 @@ export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
     normalSubtitle: 'Routine terms or healthy values',
     normalEmpty: 'No additional routine items were listed separately.',
     sourceExcerptLabel: 'From document',
+    labRangesTitle: 'Visual Lab Range Bars',
+    labRangesSubtitle: 'Your results plotted directly against normal reference zones',
+    normalRangeLabel: 'Normal range',
     medScheduleTitle: 'Daily Medication Schedule',
     medScheduleSubtitle: 'Clear timing breakdown from your prescription',
     colMedication: 'Medicine & Dose',
@@ -85,10 +98,17 @@ export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
     messageCopied: 'Message copied',
     toLabel: 'To',
     newDocument: 'New Document',
+    scanAnother: 'Scan another document',
     printSummary: 'Print',
     viewOriginal: 'View source',
     hideOriginal: 'Hide source',
     noMedsFound: 'No specific prescription medicines were listed in this document.',
+    listen: 'Listen',
+    stopListening: 'Stop audio',
+    statusHigh: 'High',
+    statusBorderline: 'Borderline',
+    statusLow: 'Low',
+    statusNormal: 'Normal',
   },
   ta: {
     bottomLineLabel: 'முக்கிய சுருக்கம்',
@@ -105,6 +125,9 @@ export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
     normalSubtitle: 'சாதாரண விதிகள் அல்லது இயல்பான மதிப்புகள்',
     normalEmpty: 'தனியாகப் பட்டியலிடப்பட்ட சாதாரண அம்சங்கள் இல்லை.',
     sourceExcerptLabel: 'ஆவணத்திலிருந்து',
+    labRangesTitle: 'பரிசோதனை அளவு காட்சிப் பட்டைகள்',
+    labRangesSubtitle: 'இயல்பான வரம்புடன் ஒப்பிடப்பட்ட உங்கள் முடிவுகள்',
+    normalRangeLabel: 'இயல்பான வரம்பு',
     medScheduleTitle: 'தினசரி மருந்து அட்டவணை',
     medScheduleSubtitle: 'உங்கள் மருந்துச் சீட்டிலிருந்து எளிய நேரப் பட்டியல்',
     colMedication: 'மருந்து & அளவு',
@@ -129,10 +152,17 @@ export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
     messageCopied: 'நகலெடுக்கப்பட்டது',
     toLabel: 'பெறுநர்',
     newDocument: 'புதிய ஆவணம்',
+    scanAnother: 'மற்றொரு ஆவணத்தை ஸ்கேன் செய்',
     printSummary: 'அச்சிடு',
     viewOriginal: 'மூலத்தைக் காட்டு',
     hideOriginal: 'மூலத்தை மறை',
     noMedsFound: 'இந்த ஆவணத்தில் தனிப்பட்ட மருந்துகள் குறிப்பிடப்படவில்லை.',
+    listen: 'கேட்கவும்',
+    stopListening: 'நிறுத்து',
+    statusHigh: 'அதிகம்',
+    statusBorderline: 'எல்லை நிலை',
+    statusLow: 'குறைவு',
+    statusNormal: 'இயல்பு',
   },
   hi: {
     bottomLineLabel: 'मुख्य निष्कर्ष',
@@ -149,6 +179,9 @@ export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
     normalSubtitle: 'सामान्य शर्तें या संतुलित मान',
     normalEmpty: 'अलग से सूचीबद्ध कोई अतिरिक्त सामान्य बिंदु नहीं है।',
     sourceExcerptLabel: 'दस्तावेज़ से',
+    labRangesTitle: 'विज़ुअल लैब रेंज बार',
+    labRangesSubtitle: 'सामान्य सीमा की तुलना में आपके परिणाम',
+    normalRangeLabel: 'सामान्य सीमा',
     medScheduleTitle: 'दैनिक दवा समय-सारणी',
     medScheduleSubtitle: 'आपके पर्चे से आसान समय विवरण',
     colMedication: 'दवा और खुराक',
@@ -173,10 +206,17 @@ export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
     messageCopied: 'संदेश कॉपी हुआ',
     toLabel: 'प्राप्तकर्ता',
     newDocument: 'नया दस्तावेज़',
+    scanAnother: 'दूसरा दस्तावेज़ स्कैन करें',
     printSummary: 'प्रिंट करें',
     viewOriginal: 'मूल देखें',
     hideOriginal: 'मूल छिपाएं',
     noMedsFound: 'इस दस्तावेज़ में कोई विशेष दवा सूचीबद्ध नहीं थी।',
+    listen: 'सुनें',
+    stopListening: 'ऑडियो रोकें',
+    statusHigh: 'अधिक',
+    statusBorderline: 'सीमा पर',
+    statusLow: 'कम',
+    statusNormal: 'सामान्य',
   },
   es: {
     bottomLineLabel: 'En resumen',
@@ -193,6 +233,9 @@ export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
     normalSubtitle: 'Cláusulas habituales o valores normales',
     normalEmpty: 'No se listaron otros puntos rutinarios por separado.',
     sourceExcerptLabel: 'Del documento',
+    labRangesTitle: 'Barras visuales de laboratorio',
+    labRangesSubtitle: 'Sus resultados comparados con los rangos de referencia normales',
+    normalRangeLabel: 'Rango normal',
     medScheduleTitle: 'Horario diario de medicamentos',
     medScheduleSubtitle: 'Distribución clara según su receta',
     colMedication: 'Medicamento y dosis',
@@ -217,9 +260,16 @@ export const UI_LABELS: Record<LanguageCode, LocalizedUiLabels> = {
     messageCopied: 'Mensaje copiado',
     toLabel: 'Para',
     newDocument: 'Nuevo documento',
+    scanAnother: 'Escanear otro documento',
     printSummary: 'Imprimir',
     viewOriginal: 'Ver original',
     hideOriginal: 'Ocultar original',
     noMedsFound: 'No se indicaron medicamentos específicos en este documento.',
+    listen: 'Escuchar',
+    stopListening: 'Detener audio',
+    statusHigh: 'Alto',
+    statusBorderline: 'Límite',
+    statusLow: 'Bajo',
+    statusNormal: 'Normal',
   },
 };

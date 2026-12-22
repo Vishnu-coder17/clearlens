@@ -61,7 +61,21 @@ export interface NegotiationTemplate {
   body: string;
 }
 
+export type LabMarkerStatus = 'LOW' | 'NORMAL' | 'BORDERLINE' | 'HIGH';
+
+export interface LabMarkerItem {
+  name: string;
+  value: number;
+  unit: string;
+  referenceMin: number;
+  referenceMax: number;
+  displayRange: string;
+  status: LabMarkerStatus;
+  plainNote: string;
+}
+
 export interface MedicalBridge {
+  labMarkers: LabMarkerItem[];
   medications: MedicationScheduleItem[];
   doctorQuestions: string[];
   followUpSummary: string;
@@ -100,7 +114,7 @@ export interface SampleDocument {
 }
 
 export interface DocumentSourceMeta {
-  kind: 'file' | 'sample' | 'camera';
+  kind: 'file' | 'sample' | 'camera' | 'paste';
   name: string;
   mimeType: string;
   sizeBytes?: number;
